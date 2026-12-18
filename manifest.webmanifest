@@ -1,0 +1,9 @@
+{
+  "name": "Calorie Calculator",
+  "short_name": "Calorie Calc",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#8b7cf6",
+  "description": "A customizable food and drink diary."
+}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Calorie Calculator">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Calorie Calculator</title>
+<style>
+:root{--accent:#8b7cf6;--accent2:#d9d2ff;--bg:#f6f4ef;--surface:#fff;--ink:#242329;--muted:#88858f;--line:#ece9e3;--wall:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background-image:var(--wall);background-size:cover;background-position:center;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 82%,transparent);z-index:-1}
+.app{max-width:480px;min-height:100vh;margin:auto;padding:20px 17px 100px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:white;font-size:20px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent2);display:grid;place-items:center;font-weight:800}
+h1{font-size:29px;line-height:1.08;letter-spacing:-1.2px;margin:4px 0 7px}.sub{color:var(--muted);font-size:13px}
+.date{font-size:12px;color:var(--muted);font-weight:650;margin:18px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:23px;padding:17px;margin:13px 0;box-shadow:0 8px 28px #29231a08}
+.summary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 65%,#fff));color:white;border:0;padding:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.big{font-size:34px;font-weight:850;letter-spacing:-1.5px}.smallmuted{font-size:12px;opacity:.8}
+.pill{background:#ffffff30;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.progress{height:8px;border-radius:9px;background:#ffffff55;margin-top:15px;overflow:hidden}.progress span{display:block;height:100%;width:42%;background:#fff;border-radius:9px}
+.section-title{font-size:16px;font-weight:800;letter-spacing:-.3px;margin:22px 2px 9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{border:1px solid var(--line);background:var(--surface);border-radius:19px;padding:15px;text-align:left;min-height:108px;color:var(--ink);cursor:pointer}
+.action .ico{width:34px;height:34px;border-radius:12px;background:var(--accent2);display:grid;place-items:center;font-size:18px;margin-bottom:10px}
+.action b{display:block;font-size:13px}.action small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.meal{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}
+.mealicon{width:43px;height:43px;border-radius:14px;background:var(--accent2);display:grid;place-items:center;font-size:19px}
+.mealinfo{flex:1}.mealinfo b{font-size:13px}.mealinfo small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.kcal{font-size:13px;font-weight:800}
+.waterline{display:flex;gap:6px;margin:12px 0}.waterline span{height:8px;flex:1;background:var(--accent2);border-radius:10px}.waterline span.empty{background:var(--line)}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 15px;background:var(--accent);color:white;font-weight:750}
+button.secondary{background:var(--accent2);color:var(--ink)}button.ghost{background:var(--bg);color:var(--ink)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;justify-content:space-around;background:var(--surface);border-top:1px solid var(--line);padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:transparent;color:var(--muted);padding:8px 13px;font-size:11px}.nav button.active{color:var(--accent);background:var(--accent2)}
+.page{display:none}.page.active{display:block}
+label{display:block;font-size:12px;font-weight:750;margin:13px 0 6px}
+input,select{width:100%;border:1px solid var(--line);border-radius:13px;padding:13px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{width:100%;margin-top:14px}
+.photoarea{border:1.5px dashed var(--accent);border-radius:18px;padding:20px;text-align:center;background:color-mix(in srgb,var(--accent2) 28%,var(--surface));}
+.photoarea img{max-width:100%;max-height:220px;border-radius:14px;margin-top:12px;display:none}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.swatch{width:35px;height:35px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #ddd}
+.note{font-size:11px;line-height:1.5;color:var(--muted)}
+.empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#25232b;color:white;padding:11px 16px;border-radius:20px;font-size:12px;display:none;z-index:10;max-width:90%;text-align:center}
+@media(min-width:700px){body{padding:25px 0}.app{border-radius:30px;min-height:calc(100vh - 50px);background:var(--bg);}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">✳</div><span>calorie calculator</span></div><div class="avatar">K</div></header>
+
+<section id="home" class="page active">
+  <h1>Your day,<br>made simple.</h1><div class="sub">A little snapshot of what you've eaten and had to drink.</div>
+  <div class="date" id="today"></div>
+  <div class="card summary">
+    <div class="row"><span class="smallmuted">Food energy estimate</span><span class="pill">TODAY</span></div>
+    <div class="row" style="align-items:baseline;margin-top:5px"><div class="big" id="totalKcal">0 <span style="font-size:14px">kcal</span></div><span class="smallmuted" id="mealCount">0 meals</span></div>
+    <div class="progress"><span id="energyBar" style="width:0%"></span></div>
+    <div class="smallmuted" style="margin-top:8px">An estimate, not a target.</div>
+  </div>
+  <div class="section-title">Add to your day</div>
+  <div class="actions">
+    <button class="action" onclick="showPage('scan')"><span class="ico">📷</span><b>Scan your food</b><small>Take or upload a picture</small></button>
+    <button class="action" onclick="showPage('add')"><span class="ico">＋</span><b>Add a meal</b><small>Enter food and grams</small></button>
+  </div>
+  <div class="section-title">Your drinks</div>
+  <div class="card"><div class="row"><div><b id="waterTotal">0 ml</b><div class="sub">Water logged today</div></div><button class="secondary" onclick="addWater(250)">+ 250 ml</button></div><div class="waterline" id="waterline"><span class="empty"></span><span class="empty"></span><span class="empty"></span><span class="empty"></span><span class="empty"></span><span class="empty"></span><span class="empty"></span><span class="empty"></span></div><div class="row"><button class="ghost" onclick="addWater(100)">+ 100 ml</button><button class="ghost" onclick="addWater(500)">+ 500 ml</button></div></div>
+  <div class="section-title">Recent meals</div><div class="card" id="recentMeals"><div class="empty">Your saved meals will appear here.</div></div>
+</section>
+
+<section id="scan" class="page">
+  <h1>Scan your food</h1><div class="sub">Add a picture, then describe the food for an estimate.</div>
+  <div class="card"><div class="photoarea"><div style="font-size:30px">📸</div><b>Take a photo or choose one</b><p class="note">Use your camera or photo library.</p><input id="foodPhoto" type="file" accept="image/*" capture="environment"><img id="photoPreview" alt="Food preview"></div>
+  <label>What is this food?</label><input id="scanName" placeholder="e.g. grilled chicken with rice">
+  <label>Ingredients and amounts</label><input id="scanIngredients" placeholder="e.g. chicken 150g, rice 180g, salad">
+  <button class="full" onclick="scanToAdd()">Continue to estimate</button>
+  <p class="note">Photo selection works in this prototype, but automatic AI image recognition needs a connected AI service. The estimate below uses the food details you enter.</p></div>
+</section>
+
+<section id="add" class="page">
+  <h1>Add a meal</h1><div class="sub">Enter what you ate and the amount.</div>
+  <div class="card">
+    <label>Meal name</label><input id="foodName" placeholder="e.g. homemade chicken bowl">
+    <div class="formgrid"><div><label>Amount (grams)</label><input id="grams" type="number" min="1" placeholder="150"></div><div><label>Estimated kcal per 100g</label><input id="per100" type="number" min="0" placeholder="165"></div></div>
+    <label>Meal type</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select>
+    <div class="row" style="margin-top:15px"><span class="sub">Estimated calories</span><b id="liveKcal">— kcal</b></div>
+    <button class="full" onclick="saveMeal()">Save meal</button>
+  </div>
+  <div class="card"><b>Quick food estimates</b><div class="note">These are broad averages; recipes and preparation change the values.</div><div id="quickFoods"></div></div>
+</section>
+
+<section id="diary" class="page">
+  <h1>Your diary</h1><div class="sub">Meals and drinks you've recorded.</div>
+  <div class="card" id="diaryList"><div class="empty">Nothing logged yet.</div></div>
+</section>
+
+<section id="settings" class="page">
+  <h1>Make it yours</h1><div class="sub">Choose the colours and background you like.</div>
+  <div class="card"><b>App colour</b><div class="swatches" id="swatches"></div><label>Custom colour</label><input id="customColor" type="color" value="#8b7cf6"></div>
+  <div class="card"><b>Your wallpaper</b><p class="note">Choose an image from your phone to use as the app background.</p><input id="wallpaper" type="file" accept="image/*"><button class="secondary full" onclick="clearWallpaper()">Remove wallpaper</button></div>
+  <div class="card"><b>About estimates</b><p class="note">Food calorie and nutrition values are estimates. A photo alone cannot reliably identify ingredients, portions, oils, or cooking methods. This prototype does not provide medical advice or personal calorie targets.</p></div>
+</section>
+</div>
+<nav class="nav">
+<button class="active" data-page="home" onclick="showPage('home')">⌂<br>Home</button>
+<button data-page="scan" onclick="showPage('scan')">▣<br>Scan</button>
+<button data-page="diary" onclick="showPage('diary')">▤<br>Diary</button>
+<button data-page="settings" onclick="showPage('settings')">⚙<br>Style</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const colors=['#8b7cf6','#ff8a68','#55b9a7','#ef76a8','#5d91e8','#e1b64f','#30323a','#a5a5a5'];
+let meals=JSON.parse(localStorage.getItem('cc_meals')||'[]'), water=Number(localStorage.getItem('cc_water')||0);
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('cc_meals',JSON.stringify(meals));localStorage.setItem('cc_water',water)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='diary')renderDiary()}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function addWater(n){water+=n;persist();render();toast(n+' ml added')}
+function render(){let total=meals.reduce((s,m)=>s+m.kcal,0);$('totalKcal').innerHTML=total.toLocaleString()+' <span style="font-size:14px">kcal</span>';$('mealCount').textContent=meals.length+' meals';$('energyBar').style.width=Math.min(100,total/2000*100)+'%';$('waterTotal').textContent=water.toLocaleString()+' ml';$('waterline').innerHTML=Array.from({length:8},(_,i)=>'<span class="'+(water>=250*(i+1)?'':'empty')+'"></span>').join('');let recent=meals.slice(-3).reverse();$('recentMeals').innerHTML=recent.length?recent.map(mealHTML).join(''):'<div class="empty">Your saved meals will appear here.</div>'}
+function mealHTML(m){return `<div class="meal"><div class="mealicon">🍽️</div><div class="mealinfo"><b>${escapeHtml(m.name)}</b><small>${escapeHtml(m.type)} · ${m.grams} g</small></div><div class="kcal">${m.kcal} kcal</div></div>`}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveMeal(){let name=$('foodName').value.trim(),g=Number($('grams').value),p=Number($('per100').value);if(!name||!g||p<0||!$('per100').value){toast('Enter a food, grams, and kcal per 100g');return}let kcal=Math.round(g*p/100);meals.push({name,grams:g,kcal,type:$('mealType').value,date:new Date().toISOString()});persist();render();$('foodName').value='';$('grams').value='';$('per100').value='';$('liveKcal').textContent='— kcal';toast('Meal saved');showPage('home')}
+function scanToAdd(){let name=$('scanName').value.trim();if(!name){toast('Add a food name first');return}$('foodName').value=name;$('mealType').value='Lunch';showPage('add');toast('Add grams and a calorie estimate to continue')}
+function renderDiary(){$('diaryList').innerHTML=meals.length?meals.slice().reverse().map(mealHTML).join(''):'<div class="empty">Nothing logged yet.</div>'}
+$('foodPhoto').addEventListener('change',e=>{let f=e.target.files[0];if(f){let img=$('photoPreview');img.src=URL.createObjectURL(f);img.style.display='block'}});
+$('grams').addEventListener('input',live);$('per100').addEventListener('input',live);function live(){let g=Number($('grams').value),p=Number($('per100').value);$('liveKcal').textContent=g&&$('per100').value?Math.round(g*p/100)+' kcal':'— kcal'}
+$('wallpaper').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{document.body.style.setProperty('--wall',`url("${r.result}")`);localStorage.setItem('cc_wall',r.result);toast('Wallpaper applied')};r.readAsDataURL(f)});
+function clearWallpaper(){document.body.style.setProperty('--wall','none');localStorage.removeItem('cc_wall');toast('Wallpaper removed')}
+function setColor(c){document.documentElement.style.setProperty('--accent',c);document.documentElement.style.setProperty('--accent2',c+'33');localStorage.setItem('cc_color',c)}
+$('swatches').innerHTML=colors.map(c=>`<button class="swatch" style="background:${c}" aria-label="Choose ${c}" onclick="setColor('${c}')"></button>`).join('');
+$('customColor').addEventListener('input',e=>setColor(e.target.value));
+const quick=[['Egg, boiled',155],['Apple',52],['Banana',89],['Cooked white rice',130],['Chicken breast, cooked',165],['Cucumber',15],['Plain yogurt',60]];
+$('quickFoods').innerHTML=quick.map(([n,k])=>`<div class="meal"><div class="mealinfo"><b>${n}</b><small>Approx. per 100 g</small></div><b>${k} kcal</b></div>`).join('');
+$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+let savedColor=localStorage.getItem('cc_color');if(savedColor){setColor(savedColor);$('customColor').value=savedColor}
+let savedWall=localStorage.getItem('cc_wall');if(savedWall)document.body.style.setProperty('--wall',`url("${savedWall}")`);
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
