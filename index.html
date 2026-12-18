@@ -129,7 +129,30 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function saveMeal(){let name=$('foodName').value.trim(),g=Number($('grams').value),p=Number($('per100').value);if(!name||!g||p<0||!$('per100').value){toast('Enter a food, grams, and kcal per 100g');return}let kcal=Math.round(g*p/100);meals.push({name,grams:g,kcal,type:$('mealType').value,date:new Date().toISOString()});persist();render();$('foodName').value='';$('grams').value='';$('per100').value='';$('liveKcal').textContent='— kcal';toast('Meal saved');showPage('home')}
 function scanToAdd(){let name=$('scanName').value.trim();if(!name){toast('Add a food name first');return}$('foodName').value=name;$('mealType').value='Lunch';showPage('add');toast('Add grams and a calorie estimate to continue')}
 function renderDiary(){$('diaryList').innerHTML=meals.length?meals.slice().reverse().map(mealHTML).join(''):'<div class="empty">Nothing logged yet.</div>'}
-$('foodPhoto').addEventListener('change',e=>{let f=e.target.files[0];if(f){let img=$('photoPreview');img.src=URL.createObjectURL(f);img.style.display='block'}});
+$('foodPhoto').addEventListener('change', async e => {
+  let f = e.target.files[0];
+  if (!f) return;
+
+  let img = $('photoPreview');
+  img.src = URL.createObjectURL(f);
+  img.style.display = 'block';
+
+  try {
+    const base64Image = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(f);
+    });
+
+    const result = await analyzeFoodImage(base64Image);
+    console.log("AI result:", result);
+    alert("AI analysis received! Check the browser console for details.");
+  } catch (error) {
+    alert("Could not analyze the photo. Please try again.");
+    console.error(error);
+  }
+});
 $('grams').addEventListener('input',live);$('per100').addEventListener('input',live);function live(){let g=Number($('grams').value),p=Number($('per100').value);$('liveKcal').textContent=g&&$('per100').value?Math.round(g*p/100)+' kcal':'— kcal'}
 $('wallpaper').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{document.body.style.setProperty('--wall',`url("${r.result}")`);localStorage.setItem('cc_wall',r.result);toast('Wallpaper applied')};r.readAsDataURL(f)});
 function clearWallpaper(){document.body.style.setProperty('--wall','none');localStorage.removeItem('cc_wall');toast('Wallpaper removed')}
