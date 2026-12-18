@@ -147,8 +147,11 @@ $('foodPhoto').addEventListener('change', async e => {
 
     const result = await analyzeFoodImage(base64Image);
     console.log("AI result:", result);
-    alert("AI analysis received! Check the browser console for details.");
-  } catch (error) {
+    $('scanName').value = result.food || '';
+$('grams').value = result.grams || '';
+$('per100').value = result.caloriesPer100g || '';
+live();
+alert("Food identified! Please review the estimated values.");
     alert("Could not analyze the photo. Please try again.");
     console.error(error);
   }
